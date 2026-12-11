@@ -37,10 +37,15 @@ RUN apt-get update && apt-get install --yes --no-install-recommends \
 	xz-utils \
 	zstd
 
-# llvm 21
-RUN echo 'deb [arch=amd64] http://apt.llvm.org/resolute/ llvm-toolchain-resolute-21 main' > /etc/apt/sources.list.d/llvm.list
+# latest llvm
+RUN echo 'deb [arch=amd64] http://apt.llvm.org/resolute/ llvm-toolchain-resolute main' > /etc/apt/sources.list.d/llvm.list
 RUN wget -qO- https://apt.llvm.org/llvm-snapshot.gpg.key | tee /etc/apt/trusted.gpg.d/apt.llvm.org.asc
-RUN apt-get update && apt-get install --yes clang-21 llvm-21 lld-21
+RUN apt-get update && \
+    LLVM_VER=$(apt-cache search '^clang-[0-9]+$' | sed -n 's/^clang-\([0-9]\+\) .*/\1/p' | sort -n | tail -n 1) && \
+    apt-get install --yes clang-${LLVM_VER} llvm-${LLVM_VER} lld-${LLVM_VER} && \
+    for tool in clang clang++ llc lld ld.lld llvm-strip llvm-config llvm-objdump llvm-readelf llvm-ar llvm-nm; do \
+        [ -x "/usr/bin/${tool}-${LLVM_VER}" ] && ln -sf "/usr/bin/${tool}-${LLVM_VER}" "/usr/bin/${tool}"; \
+    done
 
 # pahole
 RUN cd $(mktemp -d) && git clone https://git.kernel.org/pub/scm/devel/pahole/pahole.git --depth=1 && \
@@ -66,11 +71,6 @@ RUN apt-get update && apt-get install --yes --no-install-recommends \
 	libcap-dev:riscv64 \
 	libelf-dev:riscv64 \
 	libssl-dev:riscv64
-
-RUN ln -s /usr/bin/llc-21 /usr/bin/llc
-RUN ln -s /usr/bin/clang-21 /usr/bin/clang
-RUN ln -s /usr/bin/llvm-strip-21 /usr/bin/llvm-strip
-RUN ln -s /usr/bin/llvm-config-21 /usr/bin/llvm-config
 
 RUN git config --global --add safe.directory '*'
 
