@@ -21,7 +21,7 @@ bash rvbpf.sh run [workspace]
 ```
 PLATFORM=riscv64 CROSS_COMPILE=riscv64-linux-gnu- \
     tools/testing/selftests/bpf/vmtest.sh \
-      -l /root/libbpf-vmtest-rootfs-2026.08.17-resolute-riscv64.tar.zst -- \
+      -l /root/libbpf-vmtest-rootfs-2026.09.30-resolute-riscv64.tar.zst -- \
         ./test_progs -w 0 -d \
             \"$(cat tools/testing/selftests/bpf/DENYLIST.riscv64 \
                 | cut -d'#' -f1 \
