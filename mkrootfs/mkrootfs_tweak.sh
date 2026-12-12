@@ -31,6 +31,8 @@ fi
 
 /bin/mount sysfs /sys -t sysfs
 /bin/mount tmpfs /tmp -t tmpfs
+mkdir -p /run
+/bin/mount tmpfs /run -t tmpfs
 /bin/mount bpffs /sys/fs/bpf -t bpf
 /bin/mount debugfs /sys/kernel/debug -t debugfs
 
